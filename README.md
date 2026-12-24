@@ -19,6 +19,17 @@ The original project is not affiliated with this version.
   battery restrictions and notifications, and takes you to the setting
   that needs changing. It never deletes anything on the phone.
 - **Breadcrumbs** on every inner screen.
+- **Cover-screen view**: on a flip phone's cover screen (a Motorola razr,
+  for example) the app shows only Kuby, the status, and the newest incoming
+  and outgoing message. The screen stays on while the app is showing there.
+- **Dark theme**: the moon or sun button at the top right of Settings, and
+  of the cover-screen view, switches between light and dark.
+
+## Screenshots
+
+| Dash, dark theme | Cover-screen view |
+| :---: | :---: |
+| <img src="assets/screenshot-dash.png" alt="Dash in the dark theme: the on/off switch, Kuby with an online bubble, and the latest outgoing messages" width="300"> | <img src="assets/screenshot-cover.png" alt="Cover-screen view: Kuby with an online bubble above the newest incoming and outgoing message" width="360"> |
 
 ## Install
 
