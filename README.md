@@ -59,6 +59,17 @@ The API is the same as the original project's. See its
    It is a placeholder that lets the build run; push is not used.
 3. Run `./gradlew assembleDebug`.
 
-## Licence
+## Licence and intellectual property
 
-Apache License 2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+The source code is under the Apache License 2.0. See [LICENSE](LICENSE).
+
+**The licence does not cover the brand.** The names Brand Works Media,
+BWM and BWM SMS Gateway, the Brand Works Media logo, and the Kuby mascot
+(name, design and all artwork, including the app icon) belong to Brand
+Works Media LLC. All rights reserved.
+
+You are welcome to download, build and use the app as it is. If you
+publish a modified version or reuse the code elsewhere, replace the name,
+the logo and Kuby with your own first. Do not present your version as
+made or endorsed by Brand Works Media. The full terms and the list of
+files are in [NOTICE](NOTICE).

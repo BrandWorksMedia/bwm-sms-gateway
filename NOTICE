@@ -19,3 +19,30 @@ commit 1b948c6:
 Files changed or added by Brand Works Media are listed in the Git history
 of this repository. The original project is not affiliated with, and does
 not endorse, this version.
+
+----------------------------------------------------------------------
+Intellectual property notice: what the licence does not cover
+----------------------------------------------------------------------
+
+The Apache License 2.0 applies to the source code in this repository.
+It does not apply to the following, which belong to Brand Works Media LLC
+and are All Rights Reserved:
+
+- the names "Brand Works Media", "BWM" and "BWM SMS Gateway";
+- the Brand Works Media logo
+  (app/src/main/res/drawable-nodpi/bwm_logo.png);
+- the Kuby mascot: its name, design and every image of it
+  (app/src/main/res/drawable-nodpi/kuby_*.png and the launcher icons in
+  app/src/main/res/mipmap-*/);
+- the navigation icons made for this app
+  (app/src/main/res/drawable-nodpi/ic_nav_*.png).
+
+You may build and run this app unchanged with these files in place. If
+you publish your own version, or use this code in another product, you
+must remove or replace all of the items above and give your version a
+different name. You may not use them to suggest that Brand Works Media
+made, sponsors or endorses your version. Section 6 of the Apache License
+(no trademark licence) applies as well.
+
+For permission, write to Brand Works Media through
+https://brandworksmedia.com.
