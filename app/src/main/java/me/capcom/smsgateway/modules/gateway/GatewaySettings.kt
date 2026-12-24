@@ -48,8 +48,11 @@ class GatewaySettings(
     val privateToken: String?
         get() = storage.get<String>(PRIVATE_TOKEN)
 
+    // BWM SMS Gateway has no Firebase project of its own, so Google push can never
+    // reach it. The phone always keeps its own connection to the server instead.
+    // Return to the stored value once a Firebase project and matching server exist.
     val notificationChannel: NotificationChannel
-        get() = storage.get<NotificationChannel>(NOTIFICATION_CHANNEL) ?: NotificationChannel.AUTO
+        get() = NotificationChannel.SSE_ONLY
 
     companion object {
         private const val REGISTRATION_INFO = "REGISTRATION_INFO"

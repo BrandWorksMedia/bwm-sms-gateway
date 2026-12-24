@@ -3,43 +3,60 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/bwm_paper"
     android:orientation="vertical"
+    android:paddingHorizontal="@dimen/bwm_page_padding"
+    android:paddingTop="@dimen/bwm_page_padding"
+    android:paddingBottom="12dp"
     tools:context=".ui.HolderFragment">
 
+    <!-- The same tabs as the Dash panel: the white one is the list on show -->
     <LinearLayout
-        android:layout_width="match_parent"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:padding="8dp">
+        android:gravity="bottom"
+        android:orientation="horizontal">
 
-        <Button
+        <TextView
             android:id="@+id/buttonOutgoing"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginEnd="4dp"
-            android:layout_weight="1"
-            android:paddingHorizontal="12dp"
-            android:paddingVertical="8dp"
+            style="@style/BwmText.Tab"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/bwm_touch"
+            android:background="@drawable/bg_tab"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:paddingHorizontal="18dp"
+            android:paddingTop="6dp"
             android:text="@string/outgoing_messages"
-            android:textAllCaps="true" />
+            android:textColor="@color/tab_text" />
 
-        <Button
+        <TextView
             android:id="@+id/buttonIncoming"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="4dp"
-            android:layout_weight="1"
-            android:enabled="false"
-            android:paddingHorizontal="12dp"
-            android:paddingVertical="8dp"
+            style="@style/BwmText.Tab"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/bwm_touch"
+            android:background="@drawable/bg_tab"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:paddingHorizontal="18dp"
+            android:paddingTop="6dp"
             android:text="@string/incoming_messages"
-            android:textAllCaps="true" />
+            android:textColor="@color/tab_text" />
     </LinearLayout>
 
     <FrameLayout
         android:id="@+id/rootLayout"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1" />
+        android:layout_marginTop="-1dp"
+        android:layout_weight="1"
+        android:background="@drawable/bg_panel"
+        android:elevation="10dp"
+        android:outlineAmbientShadowColor="@color/bwm_shadow"
+        android:outlineSpotShadowColor="@color/bwm_shadow"
+        android:padding="1dp"
+        tools:targetApi="p" />
 
 </LinearLayout>

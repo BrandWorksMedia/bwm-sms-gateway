@@ -28,6 +28,8 @@ class CloudServerSettingsFragment : BasePreferenceFragment() {
     @SuppressLint("NotifyDataSetChanged")
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         setPreferencesFromResource(R.xml.cloud_server_preferences, rootKey)
+        // The choice of push channel does nothing in this build: see GatewaySettings.
+        findPreference<Preference>("gateway.notification_channel")?.isVisible = false
 
         findPreference<Preference>("transient.device_id")?.summary =
             settings.deviceId ?: getString(R.string.n_a)

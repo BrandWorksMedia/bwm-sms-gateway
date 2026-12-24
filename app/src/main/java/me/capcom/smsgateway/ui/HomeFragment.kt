@@ -29,8 +29,18 @@ import androidx.lifecycle.MediatorLiveData
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+import me.capcom.smsgateway.MainActivity
 import me.capcom.smsgateway.R
+import me.capcom.smsgateway.data.entities.Message
+import me.capcom.smsgateway.data.entities.MessageType
 import me.capcom.smsgateway.databinding.FragmentHomeBinding
+import me.capcom.smsgateway.databinding.ItemDashMessageBinding
+import me.capcom.smsgateway.modules.incoming.db.IncomingMessage
+import me.capcom.smsgateway.modules.incoming.vm.IncomingMessagesListViewModel
+import me.capcom.smsgateway.modules.messages.vm.MessagesListViewModel
+import org.koin.androidx.viewmodel.ext.android.viewModel
+import java.text.DateFormat
+import java.util.Date
 import me.capcom.smsgateway.helpers.SettingsHelper
 import me.capcom.smsgateway.modules.connection.ConnectionService
 import me.capcom.smsgateway.modules.events.EventBus
@@ -42,6 +52,8 @@ import me.capcom.smsgateway.modules.localserver.LocalServerSettings
 import me.capcom.smsgateway.modules.localserver.events.IPReceivedEvent
 import me.capcom.smsgateway.modules.orchestrator.OrchestratorService
 import me.capcom.smsgateway.ui.dialogs.FirstStartDialogFragment
+import me.capcom.smsgateway.ui.health.GatewayHealth
+import me.capcom.smsgateway.ui.kuby.KubyController
 import org.koin.android.ext.android.inject
 
 class HomeFragment : Fragment() {
@@ -62,6 +74,27 @@ class HomeFragment : Fragment() {
     private val gatewaySvc: GatewayService by inject()
 
     private val orchestratorSvc: OrchestratorService by inject()
+
+    // The dashboard panel shows the same data as the full lists.
+    private val outgoingViewModel: MessagesListViewModel by viewModel()
+    private val incomingViewModel: IncomingMessagesListViewModel by viewModel()
+
+    private var showIncoming = false
+
+    private var kuby: KubyController? = null
+    private var needsFix = false
+
+    // A short word in the bubble ("sent!") that gives way to the status again.
+    private var bubbleFlash: Int? = null
+    private val clearFlash = Runnable {
+        bubbleFlash = null
+        renderState()
+    }
+
+    // Last totals seen, to tell a new message from the first load.
+    private var lastDelivered: Long? = null
+    private var lastFailed: Long? = null
+    private var lastIncoming: Long? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -144,7 +177,10 @@ class HomeFragment : Fragment() {
     }
 
     private fun setStartEnabled(enabled: Boolean) {
-        _binding?.buttonStart?.isEnabled = enabled
+        _binding?.toggleService?.apply {
+            isEnabled = enabled
+            alpha = if (enabled) 1f else 0.5f
+        }
     }
 
     override fun onCreateView(
@@ -177,7 +213,7 @@ class HomeFragment : Fragment() {
 
             gatewaySettings.enabled = isChecked
             binding.layoutRemoteServer.isVisible = isChecked
-            binding.textConnectionStatus.isVisible = isChecked
+            renderState()
         }
         binding.switchUseLocalServer.setOnCheckedChangeListener { _, isChecked ->
             if (isChecked != localServerSettings.enabled) {
@@ -186,12 +222,63 @@ class HomeFragment : Fragment() {
 
             localServerSettings.enabled = isChecked
             binding.layoutLocalServer.isVisible = isChecked
+            renderState()
         }
 
-        binding.buttonStart.setOnClickListener {
+        binding.toggleService.setOnClickListener {
             val isRunning = stateLiveData.value ?: false
             actionStart(!isRunning)
         }
+
+        showIncoming = savedInstanceState?.getBoolean(KEY_SHOW_INCOMING) ?: false
+        binding.tabOutgoing.setOnClickListener {
+            showIncoming = false
+            renderPanel()
+        }
+        binding.tabIncoming.setOnClickListener {
+            showIncoming = true
+            renderPanel()
+        }
+        binding.buttonFullList.setOnClickListener {
+            (activity as? MainActivity)?.openMessages(showIncoming)
+        }
+        kuby = KubyController(
+            body = binding.kubyBody,
+            image = binding.imageKuby,
+            eyeLeft = binding.imageKubyEyeLeft,
+            eyeRight = binding.imageKubyEyeRight,
+            shadow = binding.imageKubyShadow,
+        )
+        // Kuby and the bubble lead to Quick Fix when something needs one.
+        val onKubyTapped = View.OnClickListener {
+            if (needsFix) (activity as? MainActivity)?.openQuickFix() else kuby?.celebrate()
+        }
+        binding.kubyBody.setOnClickListener(onKubyTapped)
+        binding.textBubble.setOnClickListener(onKubyTapped)
+
+        outgoingViewModel.totals.observe(viewLifecycleOwner) { totals ->
+            if (totals != null) {
+                val delivered = totals.sent + totals.delivered
+                if (lastDelivered?.let { delivered > it } == true) flash(R.string.status_sent)
+                lastDelivered = delivered
+
+                GatewayHealth.recordFailedCount(requireContext(), totals.failed)
+                if (lastFailed?.let { totals.failed > it } == true) flash(R.string.status_send_failed)
+                lastFailed = totals.failed
+                renderState()
+            }
+            if (!showIncoming) renderPanel()
+        }
+        outgoingViewModel.messages.observe(viewLifecycleOwner) { if (!showIncoming) renderPanel() }
+        incomingViewModel.totals.observe(viewLifecycleOwner) { totals ->
+            if (totals != null) {
+                if (lastIncoming?.let { totals.total > it } == true) flash(R.string.status_new_text)
+                lastIncoming = totals.total
+            }
+            if (showIncoming) renderPanel()
+        }
+        incomingViewModel.messages.observe(viewLifecycleOwner) { if (showIncoming) renderPanel() }
+        renderPanel()
 
 //        if (settingsHelper.autostart) {
 //            actionStart(true)
@@ -304,31 +391,228 @@ class HomeFragment : Fragment() {
             }
         }
 
-        stateLiveData.observe(viewLifecycleOwner) { isRunning ->
-            binding.buttonStart.apply {
-                text = getString(
-                    if (isRunning) R.string.button_stop_service
-                    else R.string.button_start_service
-                )
-                backgroundTintList = ColorStateList.valueOf(
-                    ContextCompat.getColor(
-                        requireContext(),
-                        if (isRunning) R.color.red_800 else R.color.grey_700
-                    )
-                )
+        stateLiveData.observe(viewLifecycleOwner) { renderState() }
+
+        connectionService.status.observe(viewLifecycleOwner) { renderState() }
+
+        renderState()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean(KEY_SHOW_INCOMING, showIncoming)
+    }
+
+    /**
+     * The header, the switch, Kuby and the bubble all say the same thing:
+     * is the gateway on, and can it reach anyone.
+     */
+    private fun renderState() {
+        val binding = _binding ?: return
+        val context = requireContext()
+
+        val isRunning = stateLiveData.value ?: false
+        val hasInternet = connectionService.status.value ?: true
+        val useCloud = gatewaySettings.enabled
+        val useLocal = localServerSettings.enabled
+        // The local server answers on the phone's own network, so it does not need the internet.
+        val isOnline = isRunning && (hasInternet || useLocal)
+
+        binding.textServerMode.setText(
+            when {
+                useCloud && useLocal -> R.string.mode_both
+                useCloud -> R.string.mode_cloud
+                useLocal -> R.string.mode_local
+                else -> R.string.mode_none
             }
+        )
+
+        // Switch: yellow with the knob at the end when on, grey with the knob at the start when off.
+        binding.toggleKnobStart.isVisible = !isRunning
+        binding.toggleKnobEnd.isVisible = isRunning
+        binding.toggleTrack.backgroundTintList = ColorStateList.valueOf(
+            ContextCompat.getColor(
+                context,
+                if (isRunning) R.color.bwm_yellow else R.color.bwm_toggle_off
+            )
+        )
+        binding.textToggle.setText(if (isRunning) R.string.toggle_on else R.string.toggle_off)
+        binding.textToggle.setTextColor(
+            ContextCompat.getColor(
+                context,
+                if (isRunning) R.color.bwm_on_yellow else R.color.bwm_surface
+            )
+        )
+        binding.toggleService.contentDescription = getString(
+            if (isRunning) R.string.toggle_turn_off else R.string.toggle_turn_on
+        )
+
+        // While the gateway is on, Kuby worries about anything that could stop it:
+        // a missing permission, battery restrictions, blocked notifications,
+        // no internet for the cloud server, or messages that failed since the last check.
+        val noInternet = isRunning && useCloud && !hasInternet
+        needsFix = isRunning && (
+                noInternet
+                        || GatewayHealth.setupIssues(context) > 0
+                        || GatewayHealth.newFailures(context) > 0
+                )
+
+        val flash = bubbleFlash
+        val bubbleText: Int
+        val bubbleColor: Int
+        val bubbleTextColor: Int
+        when {
+            !isRunning -> {
+                bubbleText = R.string.status_offline
+                bubbleColor = R.color.bwm_purple
+                bubbleTextColor = R.color.bwm_surface
+            }
+
+            flash != null -> {
+                bubbleText = flash
+                val failed = flash == R.string.status_send_failed
+                bubbleColor = if (failed) R.color.bwm_warn else R.color.bwm_yellow
+                bubbleTextColor = if (failed) R.color.bwm_ink else R.color.bwm_on_yellow
+            }
+
+            needsFix -> {
+                bubbleText = if (noInternet) R.string.status_no_internet else R.string.status_needs_fix
+                bubbleColor = R.color.bwm_warn
+                bubbleTextColor = R.color.bwm_ink
+            }
+
+            isOnline -> {
+                bubbleText = R.string.status_online
+                bubbleColor = R.color.bwm_yellow
+                bubbleTextColor = R.color.bwm_on_yellow
+            }
+
+            else -> {
+                bubbleText = R.string.status_offline
+                bubbleColor = R.color.bwm_purple
+                bubbleTextColor = R.color.bwm_surface
+            }
+        }
+        binding.textBubble.setText(bubbleText)
+        binding.textBubble.backgroundTintList =
+            ColorStateList.valueOf(ContextCompat.getColor(context, bubbleColor))
+        binding.textBubble.setTextColor(ContextCompat.getColor(context, bubbleTextColor))
+
+        binding.textConnectionStatus.apply {
+            isVisible = noInternet
+            setText(R.string.internet_connection_unavailable)
         }
 
-        connectionService.status.observe(viewLifecycleOwner) {
-            binding.textConnectionStatus.apply {
-                isVisible = binding.switchUseRemoteServer.isChecked
-                isEnabled = it
-                text = when (it) {
-                    true -> context.getString(R.string.internet_connection_available)
-                    false -> context.getString(R.string.internet_connection_unavailable)
-                }
+        binding.kubyBody.contentDescription = getString(
+            when {
+                !isRunning -> R.string.kuby_offline_description
+                needsFix -> R.string.kuby_worried_description
+                else -> R.string.kuby_online_description
             }
+        )
+        kuby?.setMood(
+            when {
+                !isRunning -> KubyController.Mood.ASLEEP
+                needsFix -> KubyController.Mood.WORRIED
+                else -> KubyController.Mood.HAPPY
+            }
+        )
+    }
+
+    /** Shows a short word in the bubble and lets Kuby react, then returns to the status. */
+    private fun flash(text: Int) {
+        val binding = _binding ?: return
+        bubbleFlash = text
+        binding.root.removeCallbacks(clearFlash)
+        binding.root.postDelayed(clearFlash, FLASH_MS)
+        if (text != R.string.status_send_failed) kuby?.celebrate()
+        renderState()
+    }
+
+    override fun onPause() {
+        super.onPause()
+        kuby?.stop()
+    }
+
+    /** The panel under Kuby: totals and the four latest messages of the chosen tab. */
+    private fun renderPanel() {
+        val binding = _binding ?: return
+
+        binding.tabOutgoing.isSelected = !showIncoming
+        binding.tabIncoming.isSelected = showIncoming
+
+        val rows: List<Pair<String, String>>
+        if (showIncoming) {
+            val totals = incomingViewModel.totals.value
+            binding.textTotal.text = getString(R.string.dash_total, totals?.total ?: 0L)
+            binding.textStats.text = getString(
+                R.string.dash_stats_incoming,
+                totals?.dataSms ?: 0L,
+                totals?.sms ?: 0L,
+                totals?.mms ?: 0L,
+            )
+            rows = incomingViewModel.messages.value.orEmpty().take(LATEST_COUNT).map {
+                incomingPreview(it) to "${it.sender}   ${formatDate(it.createdAt)}"
+            }
+            binding.textEmpty.setText(R.string.dash_empty_incoming)
+        } else {
+            val totals = outgoingViewModel.totals.value
+            binding.textTotal.text = getString(R.string.dash_total, totals?.total ?: 0L)
+            binding.textStats.text = getString(
+                R.string.dash_stats_outgoing,
+                totals?.sent ?: 0L,
+                totals?.delivered ?: 0L,
+                totals?.pending ?: 0L,
+                totals?.failed ?: 0L,
+            )
+            rows = outgoingViewModel.messages.value.orEmpty().take(LATEST_COUNT).map {
+                outgoingPreview(it) to "${it.state.name.uppercase()}   ${formatDate(it.createdAt)}"
+            }
+            binding.textEmpty.setText(R.string.dash_empty_outgoing)
         }
+
+        binding.textEmpty.isVisible = rows.isEmpty()
+        binding.listLatest.isVisible = rows.isNotEmpty()
+        binding.listLatest.removeAllViews()
+        rows.forEach { (primary, meta) ->
+            val row = ItemDashMessageBinding.inflate(layoutInflater, binding.listLatest, false)
+            row.textPrimary.text = primary
+            row.textMeta.text = meta
+            row.root.setOnClickListener {
+                (activity as? MainActivity)?.openMessages(showIncoming)
+            }
+            binding.listLatest.addView(row.root)
+        }
+    }
+
+    private fun incomingPreview(message: IncomingMessage): String {
+        return message.contentPreview.ifBlank { getString(R.string.dash_mms_message) }
+    }
+
+    private fun outgoingPreview(message: Message): String {
+        if (message.isEncrypted) return getString(R.string.dash_encrypted_message)
+
+        // Stored content is JSON written by this app; treat anything unreadable as "no preview".
+        val text = runCatching {
+            when (message.type) {
+                MessageType.Text -> message.textContent?.text
+                MessageType.Data -> null
+                MessageType.Mms -> message.mmsContent?.let { it.text ?: it.subject }
+            }
+        }.getOrNull()
+
+        return text?.takeIf { it.isNotBlank() } ?: getString(
+            when (message.type) {
+                MessageType.Text -> R.string.dash_encrypted_message
+                MessageType.Data -> R.string.dash_data_message
+                MessageType.Mms -> R.string.dash_mms_message
+            }
+        )
+    }
+
+    private fun formatDate(timestamp: Long): String {
+        return DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT)
+            .format(Date(timestamp))
     }
 
     private fun makeCopyableLink(source: Spanned): Spanned {
@@ -368,6 +652,9 @@ class HomeFragment : Fragment() {
 
         binding.switchUseRemoteServer.isChecked = gatewaySettings.enabled
         binding.switchUseLocalServer.isChecked = localServerSettings.enabled
+        // Permissions and battery settings may have changed while the app was in the background.
+        renderState()
+        kuby?.start()
     }
 
     private fun actionStart(start: Boolean) {
@@ -481,11 +768,19 @@ class HomeFragment : Fragment() {
     }
 
     override fun onDestroyView() {
+        _binding?.root?.removeCallbacks(clearFlash)
+        kuby?.stop()
+        kuby = null
+        bubbleFlash = null
         super.onDestroyView()
         _binding = null
     }
 
     companion object {
+        private const val KEY_SHOW_INCOMING = "dash.show_incoming"
+        private const val LATEST_COUNT = 4
+        private const val FLASH_MS = 2200L
+
         @JvmStatic
         fun newInstance() =
             HomeFragment()

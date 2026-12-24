@@ -1,0 +1,216 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  BWM SMS Gateway look. Colours come from the Photoshop mockup; spacing, corners,
+  depth and states follow the "Ink" rules in the sign8ture root_design.md.
+  To switch typeface, change the fontFamily items in the BwmText styles only.
+-->
+<resources>
+    <!-- Mockup palette -->
+    <color name="bwm_paper">#FFF0EEEE</color>
+    <color name="bwm_surface">#FFFFFFFF</color>
+    <color name="bwm_purple">#FFAA1BE4</color>
+    <color name="bwm_violet">#FF7701FF</color>
+    <color name="bwm_yellow">#FFFFF84A</color>
+    <color name="bwm_on_yellow">#FF5C5200</color>
+    <!-- Kuby's orange: the bubble when something needs a fix. Ink text on it is 9.6:1 -->
+    <color name="bwm_warn">#FFFF9F1C</color>
+    <color name="bwm_line">#FFD6D4EF</color>
+    <color name="bwm_tab_inactive">#FFBFBFBF</color>
+    <color name="bwm_toggle_off">#FFBABABA</color>
+    <!-- Text. Contrast on white: ink 18.4, muted 6.4, list 5.9 -->
+    <color name="bwm_ink">#FF26062B</color>
+    <color name="bwm_title">#FF4A3A4F</color>
+    <color name="bwm_muted">#FF665A70</color>
+    <color name="bwm_text">#FF5B54C4</color>
+    <!-- Status, always shown with a word -->
+    <color name="bwm_ok">#FF1E7B45</color>
+    <color name="bwm_attention">#FF9A5B00</color>
+    <color name="bwm_danger">#FFB42318</color>
+    <!-- Plum shadow, never grey -->
+    <color name="bwm_shadow">#FF3B0A52</color>
+
+    <dimen name="bwm_page_padding">20dp</dimen>
+    <dimen name="bwm_section_gap">24dp</dimen>
+    <dimen name="bwm_card_radius">12dp</dimen>
+    <dimen name="bwm_control_radius">8dp</dimen>
+    <dimen name="bwm_touch">48dp</dimen>
+
+    <style name="BwmText">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textColor">@color/bwm_ink</item>
+    </style>
+
+    <style name="BwmText.Eyebrow">
+        <item name="android:textSize">11sp</item>
+        <item name="android:letterSpacing">0.16</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:textColor">@color/bwm_muted</item>
+    </style>
+
+    <style name="BwmText.Brand">
+        <item name="android:fontFamily">sans-serif-light</item>
+        <item name="android:textSize">24sp</item>
+        <item name="android:letterSpacing">0.12</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:textColor">@color/bwm_title</item>
+    </style>
+
+    <!-- Page title: light and tight, 28sp and up only -->
+    <style name="BwmText.Title">
+        <item name="android:fontFamily">sans-serif-light</item>
+        <item name="android:textSize">30sp</item>
+        <item name="android:letterSpacing">-0.025</item>
+    </style>
+
+    <style name="BwmText.Section">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">20sp</item>
+    </style>
+
+    <style name="BwmText.Body">
+        <item name="android:textSize">15sp</item>
+    </style>
+
+    <style name="BwmText.Support">
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">@color/bwm_muted</item>
+    </style>
+
+    <style name="BwmText.Tab">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:letterSpacing">0.14</item>
+        <item name="android:textAllCaps">true</item>
+    </style>
+
+    <style name="BwmText.PanelTotal">
+        <item name="android:textSize">16sp</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:textColor">@color/bwm_text</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+    </style>
+
+    <style name="BwmText.PanelStats">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:textColor">@color/bwm_text</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+    </style>
+
+    <style name="BwmText.RowPrimary">
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">@color/bwm_text</item>
+    </style>
+
+    <style name="BwmText.RowMeta">
+        <item name="android:textSize">11sp</item>
+        <item name="android:textColor">@color/bwm_text</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+    </style>
+
+    <style name="BwmText.Nav">
+        <item name="android:textSize">11sp</item>
+        <item name="android:textColor">@color/bwm_text</item>
+    </style>
+
+    <style name="BwmPrimaryButton" parent="Widget.MaterialComponents.Button.UnelevatedButton">
+        <item name="android:minHeight">@dimen/bwm_touch</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:textSize">15sp</item>
+        <item name="backgroundTint">@color/bwm_purple</item>
+        <item name="cornerRadius">@dimen/bwm_control_radius</item>
+    </style>
+
+    <style name="BwmSecondaryButton" parent="Widget.MaterialComponents.Button.OutlinedButton">
+        <item name="android:minHeight">@dimen/bwm_touch</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textColor">@color/bwm_purple</item>
+        <item name="strokeColor">@color/bwm_line</item>
+        <item name="cornerRadius">@dimen/bwm_control_radius</item>
+    </style>
+
+    <string name="bwm_title">SMS Gateway</string>
+    <string name="mode_cloud">Cloud server</string>
+    <string name="mode_local">Local server</string>
+    <string name="mode_both">Cloud + local server</string>
+    <string name="mode_none">No server selected</string>
+    <string name="status_online">online</string>
+    <string name="status_offline">offline</string>
+    <string name="toggle_on">ON</string>
+    <string name="toggle_off">OFF</string>
+    <string name="toggle_turn_on">Turn the gateway on</string>
+    <string name="toggle_turn_off">Turn the gateway off</string>
+    <string name="status_needs_fix">quick fix?</string>
+    <string name="status_no_internet">no internet</string>
+    <string name="status_sent">sent!</string>
+    <string name="status_new_text">new text!</string>
+    <string name="status_send_failed">send failed</string>
+    <string name="kuby_worried_description">Kuby is worried: the gateway needs a quick fix. Tap to open Quick Fix.</string>
+    <string name="quickfix_check_failed">Failed messages</string>
+    <string name="quickfix_check_failed_ok">None since your last check</string>
+    <string name="quickfix_check_failed_bad">%1$d failed since your last check. Open the outgoing list to see them.</string>
+    <string name="kuby_online_description">Kuby is awake: the gateway is online</string>
+    <string name="kuby_offline_description">Kuby is resting: the gateway is offline</string>
+    <string name="dash_total">Total: %1$d</string>
+    <string name="dash_full_list">Full list</string>
+    <string name="dash_open_full_list">Open the full list</string>
+    <string name="dash_stats_outgoing">Sent: %1$d   |   Deliv: %2$d   |   Pending: %3$d   |   Failed: %4$d</string>
+    <string name="dash_stats_incoming">Data SMS: %1$d   |   SMS: %2$d   |   MMS: %3$d</string>
+    <string name="dash_empty_outgoing">Nothing sent yet. Messages you send through the gateway appear here.</string>
+    <string name="dash_empty_incoming">Nothing received yet. Texts that arrive on this phone appear here.</string>
+    <string name="dash_encrypted_message">Encrypted message</string>
+    <string name="dash_data_message">Data message</string>
+    <string name="dash_mms_message">MMS</string>
+    <string name="dash_connection">Connection</string>
+    <string name="dash_connection_help">Which servers the gateway uses, and the details you sign in with.</string>
+    <string name="crumb_bar_description">Where you are in the app</string>
+    <string name="crumb_separator">›</string>
+    <string name="crumb_messages">Messages</string>
+    <string name="crumb_message_details">Message details</string>
+    <string name="crumb_device">Device</string>
+    <string name="crumb_local_server">Local server</string>
+    <string name="crumb_cloud_server">Cloud server</string>
+    <string name="crumb_inbox">Inbox</string>
+    <string name="crumb_webhooks">Webhooks</string>
+    <string name="crumb_webhook_list">Registered webhooks</string>
+    <string name="crumb_webhook_queue">Webhook queue</string>
+    <string name="crumb_webhook_queue_item">Queue item</string>
+    <string name="crumb_logs">Logs</string>
+    <string name="crumb_go_to">Go to %1$s</string>
+    <string name="nav_dash">Dash</string>
+    <string name="nav_settings">Settings</string>
+    <string name="nav_quick_fix">Quick Fix</string>
+    <string name="nav_logo_description">Brand Works Media</string>
+
+    <string name="quickfix_title">Quick fix</string>
+    <string name="quickfix_help">Checks what the gateway needs to run, and restarts it if it is stuck. Nothing on your phone is deleted.</string>
+    <string name="quickfix_run">Run health check</string>
+    <string name="quickfix_running">Checking…</string>
+    <string name="quickfix_restart">Restart gateway</string>
+    <string name="quickfix_restarting">Restarting…</string>
+    <string name="quickfix_restarted">Gateway restarted</string>
+    <string name="quickfix_not_registered">Turn the gateway on from Dash first, so it can sign in.</string>
+    <string name="quickfix_ok">OK</string>
+    <string name="quickfix_needs_fix">Needs a fix</string>
+    <string name="quickfix_summary_ok">Everything the gateway needs is in place.</string>
+    <string name="quickfix_summary_issues">%1$d of %2$d checks need a fix. Tap one to open the setting.</string>
+    <string name="quickfix_check_service">Gateway service</string>
+    <string name="quickfix_check_service_ok">Running</string>
+    <string name="quickfix_check_service_bad">Not running. Turn it on from Dash, or restart it below.</string>
+    <string name="quickfix_check_internet">Internet connection</string>
+    <string name="quickfix_check_internet_ok">Connected</string>
+    <string name="quickfix_check_internet_bad">No connection. Check Wi-Fi or mobile data.</string>
+    <string name="quickfix_check_permissions">SMS and phone permissions</string>
+    <string name="quickfix_check_permissions_ok">All granted</string>
+    <string name="quickfix_check_permissions_bad">Missing: %1$s</string>
+    <string name="quickfix_check_battery">Battery restrictions</string>
+    <string name="quickfix_check_battery_ok">Not restricted</string>
+    <string name="quickfix_check_battery_bad">Android may stop the gateway to save battery.</string>
+    <string name="quickfix_check_notifications">Notifications</string>
+    <string name="quickfix_check_notifications_ok">Allowed</string>
+    <string name="quickfix_check_notifications_bad">Blocked. The gateway needs its status notification to keep running.</string>
+</resources>

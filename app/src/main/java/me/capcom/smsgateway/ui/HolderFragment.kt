@@ -22,6 +22,10 @@ class HolderFragment : Fragment() {
 
         private const val KEY_OUTGOING_SELECTED = "outgoing_selected"
 
+        /** Sent by the dashboard's "Full list" link to pick the tab to show. */
+        const val REQUEST_SELECT_TAB = "messages.select_tab"
+        const val KEY_INCOMING = "incoming"
+
         fun newInstance() = HolderFragment()
     }
 
@@ -58,6 +62,13 @@ class HolderFragment : Fragment() {
             isOutgoingSelected = savedInstanceState.getBoolean(KEY_OUTGOING_SELECTED, true)
             updateButtonStates()
         }
+
+        parentFragmentManager.setFragmentResultListener(
+            REQUEST_SELECT_TAB,
+            viewLifecycleOwner
+        ) { _, result ->
+            if (result.getBoolean(KEY_INCOMING)) selectIncoming() else selectOutgoing()
+        }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -66,8 +77,9 @@ class HolderFragment : Fragment() {
     }
 
     private fun updateButtonStates() {
-        binding.buttonOutgoing.isEnabled = !isOutgoingSelected
-        binding.buttonIncoming.isEnabled = isOutgoingSelected
+        // The selected tab is the white one, and it matches the list underneath.
+        binding.buttonOutgoing.isSelected = isOutgoingSelected
+        binding.buttonIncoming.isSelected = !isOutgoingSelected
     }
 
     private fun selectOutgoing() {
