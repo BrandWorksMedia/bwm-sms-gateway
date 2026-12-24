@@ -42,6 +42,7 @@ import org.koin.androidx.viewmodel.ext.android.viewModel
 import java.text.DateFormat
 import java.util.Date
 import me.capcom.smsgateway.helpers.SettingsHelper
+import me.capcom.smsgateway.helpers.ThemeHelper
 import me.capcom.smsgateway.modules.connection.ConnectionService
 import me.capcom.smsgateway.modules.events.EventBus
 import me.capcom.smsgateway.modules.gateway.GatewayService
@@ -80,6 +81,9 @@ class HomeFragment : Fragment() {
     private val incomingViewModel: IncomingMessagesListViewModel by viewModel()
 
     private var showIncoming = false
+
+    // Short, squarish screen (a flip phone's cover): see [CompactMode].
+    private var compact = false
 
     private var kuby: KubyController? = null
     private var needsFix = false
@@ -242,12 +246,15 @@ class HomeFragment : Fragment() {
         binding.buttonFullList.setOnClickListener {
             (activity as? MainActivity)?.openMessages(showIncoming)
         }
+        compact = CompactMode.isCompact(requireContext())
+        if (compact) applyCompactLayout()
         kuby = KubyController(
             body = binding.kubyBody,
             image = binding.imageKuby,
             eyeLeft = binding.imageKubyEyeLeft,
             eyeRight = binding.imageKubyEyeRight,
             shadow = binding.imageKubyShadow,
+
         )
         // Kuby and the bubble lead to Quick Fix when something needs one.
         val onKubyTapped = View.OnClickListener {
@@ -269,7 +276,10 @@ class HomeFragment : Fragment() {
             }
             if (!showIncoming) renderPanel()
         }
-        outgoingViewModel.messages.observe(viewLifecycleOwner) { if (!showIncoming) renderPanel() }
+        outgoingViewModel.messages.observe(viewLifecycleOwner) {
+            if (!showIncoming) renderPanel()
+            renderCompact()
+        }
         incomingViewModel.totals.observe(viewLifecycleOwner) { totals ->
             if (totals != null) {
                 if (lastIncoming?.let { totals.total > it } == true) flash(R.string.status_new_text)
@@ -277,8 +287,12 @@ class HomeFragment : Fragment() {
             }
             if (showIncoming) renderPanel()
         }
-        incomingViewModel.messages.observe(viewLifecycleOwner) { if (showIncoming) renderPanel() }
+        incomingViewModel.messages.observe(viewLifecycleOwner) {
+            if (showIncoming) renderPanel()
+            renderCompact()
+        }
         renderPanel()
+        renderCompact()
 
 //        if (settingsHelper.autostart) {
 //            actionStart(true)
@@ -404,6 +418,105 @@ class HomeFragment : Fragment() {
     }
 
     /**
+     * On a short screen Dash shows three things only: Kuby, the status bubble, and
+     * the newest incoming and outgoing message. The switch, the totals and the
+     * connection details stay on the full view.
+     */
+    private fun applyCompactLayout() {
+        val density = resources.displayMetrics.density
+        fun px(dp: Int) = (dp * density).toInt()
+
+        binding.homeContent.apply {
+            setPaddingRelative(paddingStart, px(8), paddingEnd, px(8))
+            // Only Kuby with the bubble, and the two latest messages, stay.
+            for (i in 0 until childCount) {
+                val child = getChildAt(i)
+                child.isVisible = child === binding.kubyStage || child === binding.compactLatest
+            }
+        }
+        binding.buttonTheme.apply {
+            isVisible = true
+            contentDescription = getString(
+                if (ThemeHelper.isDark(context)) R.string.theme_switch_to_light
+                else R.string.theme_switch_to_dark
+            )
+            setOnClickListener { ThemeHelper.toggle(context.applicationContext) }
+        }
+        // Kuby takes all the height the two message rows leave, whatever the screen is.
+        binding.root.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> fitKuby() }
+    }
+
+    /** Sizes Kuby, its shadow and their stage to fill the space above the message rows. */
+    private fun fitKuby() {
+        val binding = _binding ?: return
+        val density = binding.root.resources.displayMetrics.density
+        val content = binding.homeContent
+        val stageParams = binding.kubyStage.layoutParams as ViewGroup.MarginLayoutParams
+        val latestParams = binding.compactLatest.layoutParams as ViewGroup.MarginLayoutParams
+
+        val free = binding.root.height - content.paddingTop - content.paddingBottom -
+                stageParams.topMargin - latestParams.topMargin - binding.compactLatest.height
+        val stageHeight = free.coerceIn(
+            (COMPACT_KUBY_MIN * STAGE_DP * density).toInt(),
+            (COMPACT_KUBY_MAX * STAGE_DP * density).toInt(),
+        )
+        if (stageHeight == stageParams.height) return
+
+        // The full view is a 264dp stage, a 204 x 212 Kuby 20dp down, and a 236 x 124 shadow.
+        val scale = stageHeight / (STAGE_DP * density)
+        fun px(dp: Int) = (dp * scale * density).toInt()
+        binding.root.post {
+            val b = _binding ?: return@post
+            b.kubyStage.layoutParams = stageParams.apply { height = stageHeight }
+            b.kubyBody.layoutParams = (b.kubyBody.layoutParams as ViewGroup.MarginLayoutParams).apply {
+                width = px(204)
+                height = px(212)
+                topMargin = px(20)
+            }
+            b.imageKubyShadow.layoutParams = b.imageKubyShadow.layoutParams.apply {
+                width = px(236)
+                height = px(124)
+            }
+            kuby?.motionScale = scale
+        }
+    }
+
+    /** The compact view's two rows: the newest incoming and the newest outgoing message. */
+    private fun renderCompact() {
+        val binding = _binding ?: return
+        if (!compact) return
+
+        val incoming = incomingViewModel.messages.value.orEmpty().firstOrNull()
+        fillCompactRow(
+            binding.compactIncoming,
+            incoming = true,
+            primary = incoming?.let { incomingPreview(it) }
+                ?: getString(R.string.compact_none_incoming),
+            meta = getString(R.string.incoming_messages) +
+                    incoming?.let { "   ${it.sender}   ${formatDate(it.createdAt)}" }.orEmpty(),
+        )
+        val outgoing = outgoingViewModel.messages.value.orEmpty().firstOrNull()
+        fillCompactRow(
+            binding.compactOutgoing,
+            incoming = false,
+            primary = outgoing?.let { outgoingPreview(it) }
+                ?: getString(R.string.compact_none_outgoing),
+            meta = getString(R.string.outgoing_messages) +
+                    outgoing?.let { "   ${it.state.name.uppercase()}   ${formatDate(it.createdAt)}" }.orEmpty(),
+        )
+    }
+
+    private fun fillCompactRow(slot: ViewGroup, incoming: Boolean, primary: String, meta: String) {
+        slot.removeAllViews()
+        val row = ItemDashMessageBinding.inflate(layoutInflater, slot, true)
+        row.textPrimary.text = primary
+        row.textMeta.text = meta
+        row.root.setOnClickListener {
+            (activity as? MainActivity)?.openMessages(incoming)
+        }
+    }
+
+    /**
      * The header, the switch, Kuby and the bubble all say the same thing:
      * is the gateway on, and can it reach anyone.
      */
@@ -440,7 +553,7 @@ class HomeFragment : Fragment() {
         binding.textToggle.setTextColor(
             ContextCompat.getColor(
                 context,
-                if (isRunning) R.color.bwm_on_yellow else R.color.bwm_surface
+                if (isRunning) R.color.bwm_on_yellow else R.color.bwm_on_purple
             )
         )
         binding.toggleService.contentDescription = getString(
@@ -465,20 +578,20 @@ class HomeFragment : Fragment() {
             !isRunning -> {
                 bubbleText = R.string.status_offline
                 bubbleColor = R.color.bwm_purple
-                bubbleTextColor = R.color.bwm_surface
+                bubbleTextColor = R.color.bwm_on_purple
             }
 
             flash != null -> {
                 bubbleText = flash
                 val failed = flash == R.string.status_send_failed
                 bubbleColor = if (failed) R.color.bwm_warn else R.color.bwm_yellow
-                bubbleTextColor = if (failed) R.color.bwm_ink else R.color.bwm_on_yellow
+                bubbleTextColor = if (failed) R.color.bwm_on_warn else R.color.bwm_on_yellow
             }
 
             needsFix -> {
                 bubbleText = if (noInternet) R.string.status_no_internet else R.string.status_needs_fix
                 bubbleColor = R.color.bwm_warn
-                bubbleTextColor = R.color.bwm_ink
+                bubbleTextColor = R.color.bwm_on_warn
             }
 
             isOnline -> {
@@ -490,7 +603,7 @@ class HomeFragment : Fragment() {
             else -> {
                 bubbleText = R.string.status_offline
                 bubbleColor = R.color.bwm_purple
-                bubbleTextColor = R.color.bwm_surface
+                bubbleTextColor = R.color.bwm_on_purple
             }
         }
         binding.textBubble.setText(bubbleText)
@@ -499,7 +612,8 @@ class HomeFragment : Fragment() {
         binding.textBubble.setTextColor(ContextCompat.getColor(context, bubbleTextColor))
 
         binding.textConnectionStatus.apply {
-            isVisible = noInternet
+            // The compact view leaves this to the bubble, which says "no internet" too.
+            isVisible = noInternet && !compact
             setText(R.string.internet_connection_unavailable)
         }
 
@@ -532,6 +646,32 @@ class HomeFragment : Fragment() {
     override fun onPause() {
         super.onPause()
         kuby?.stop()
+        _binding?.root?.removeCallbacks(pixelShift)
+    }
+
+    // The compact view keeps the screen on, so the picture drifts a dp a minute to
+    // spare an OLED: up to 4dp sideways and 3dp up or down, back where it began
+    // after 48 minutes. The page padding is wider than the drift, so nothing is cut off.
+    private var shiftStep = 0
+    private val pixelShift = object : Runnable {
+        override fun run() {
+            val binding = _binding ?: return
+            shiftStep++
+            val density = binding.root.resources.displayMetrics.density
+            binding.homeContent.translationX = triangle(shiftStep, 4) * density
+            binding.homeContent.translationY = triangle(shiftStep, 3) * density
+            binding.root.postDelayed(this, SHIFT_MS)
+        }
+    }
+
+    /** 0, 1 … a, a-1 … -a, -a+1 … 0: a steady walk between -a and a. */
+    private fun triangle(step: Int, amplitude: Int): Int {
+        val p = step % (4 * amplitude)
+        return when {
+            p <= amplitude -> p
+            p <= 3 * amplitude -> 2 * amplitude - p
+            else -> p - 4 * amplitude
+        }
     }
 
     /** The panel under Kuby: totals and the four latest messages of the chosen tab. */
@@ -655,6 +795,10 @@ class HomeFragment : Fragment() {
         // Permissions and battery settings may have changed while the app was in the background.
         renderState()
         kuby?.start()
+        if (compact) {
+            binding.root.removeCallbacks(pixelShift)
+            binding.root.postDelayed(pixelShift, SHIFT_MS)
+        }
     }
 
     private fun actionStart(start: Boolean) {
@@ -780,6 +924,11 @@ class HomeFragment : Fragment() {
         private const val KEY_SHOW_INCOMING = "dash.show_incoming"
         private const val LATEST_COUNT = 4
         private const val FLASH_MS = 2200L
+        // Kuby in the compact view, next to the full view's size.
+        private const val STAGE_DP = 264
+        private const val COMPACT_KUBY_MIN = 0.5f
+        private const val COMPACT_KUBY_MAX = 1.8f
+        private const val SHIFT_MS = 60_000L
 
         @JvmStatic
         fun newInstance() =

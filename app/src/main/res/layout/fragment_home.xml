@@ -9,6 +9,7 @@
     tools:context=".ui.HomeFragment">
 
     <LinearLayout
+        android:id="@+id/homeContent"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
@@ -91,6 +92,7 @@
 
         <!-- Kuby and the status bubble -->
         <FrameLayout
+            android:id="@+id/kubyStage"
             android:layout_width="match_parent"
             android:layout_height="264dp"
             android:layout_marginTop="4dp">
@@ -154,7 +156,42 @@
                 android:textSize="17sp"
                 tools:backgroundTint="@color/bwm_yellow"
                 tools:text="online" />
+
+            <!-- Compact view only: dark or light theme -->
+            <ImageView
+                android:id="@+id/buttonTheme"
+                android:layout_width="@dimen/bwm_touch"
+                android:layout_height="@dimen/bwm_touch"
+                android:layout_gravity="top|end"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:clickable="true"
+                android:focusable="true"
+                android:padding="12dp"
+                android:src="@drawable/ic_theme"
+                android:visibility="gone"
+                app:tint="@color/bwm_muted" />
         </FrameLayout>
+
+        <!-- Compact view only (a flip phone's cover screen): the newest message each way -->
+        <LinearLayout
+            android:id="@+id/compactLatest"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <FrameLayout
+                android:id="@+id/compactIncoming"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+
+
+            <FrameLayout
+                android:id="@+id/compactOutgoing"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+        </LinearLayout>
 
         <TextView
             android:id="@+id/textConnectionStatus"

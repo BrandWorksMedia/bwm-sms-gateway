@@ -20,6 +20,8 @@ import androidx.fragment.app.FragmentManager
 import androidx.viewpager2.widget.ViewPager2
 import me.capcom.smsgateway.databinding.ActivityMainBinding
 import me.capcom.smsgateway.helpers.LocaleHelper
+import me.capcom.smsgateway.helpers.ThemeHelper
+import me.capcom.smsgateway.ui.CompactMode
 import me.capcom.smsgateway.ui.HolderFragment
 import me.capcom.smsgateway.ui.HomeFragment
 import me.capcom.smsgateway.ui.LogsListFragment
@@ -81,8 +83,28 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        binding.buttonTheme.contentDescription = getString(
+            if (ThemeHelper.isDark(this)) R.string.theme_switch_to_light
+            else R.string.theme_switch_to_dark
+        )
+        binding.buttonTheme.setOnClickListener { ThemeHelper.toggle(applicationContext) }
+
+        if (CompactMode.isCompact(this)) applyCompactLayout()
+
         markCurrent(binding.viewPager.currentItem)
         processIntent(intent)
+    }
+
+    /**
+     * On a short screen (a flip phone's cover) the bottom bar is hidden: Dash shows
+     * only Kuby, the status and the latest messages. Tapping a message or a worried
+     * Kuby still opens its page, and the breadcrumbs at the top lead back to Dash.
+     */
+    private fun applyCompactLayout() {
+        binding.navBar.isVisible = false
+        // The cover works as a status display: the screen stays on for as long as the
+        // app is showing there. Leaving the app, or unfolding the phone, lets it sleep again.
+        window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -192,7 +214,8 @@ class MainActivity : AppCompatActivity() {
             TAB_INDEX_QUICK_FIX -> crumbs += getString(R.string.nav_quick_fix) to null
         }
 
-        binding.breadcrumbScroll.isVisible = crumbs.isNotEmpty()
+        binding.breadcrumbBar.isVisible = crumbs.isNotEmpty()
+        binding.buttonTheme.isVisible = page == TAB_INDEX_SETTINGS
         binding.breadcrumbs.removeAllViews()
         crumbs.forEachIndexed { index, (title, action) ->
             if (index > 0) binding.breadcrumbs.addView(crumbText(getString(R.string.crumb_separator), R.color.bwm_muted, 2))

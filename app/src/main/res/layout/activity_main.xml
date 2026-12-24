@@ -10,23 +10,45 @@
     tools:context=".MainActivity">
 
     <!-- Breadcrumbs: where this screen sits, on every page except Dash -->
-    <HorizontalScrollView
-        android:id="@+id/breadcrumbScroll"
+    <LinearLayout
+        android:id="@+id/breadcrumbBar"
         android:layout_width="match_parent"
         android:layout_height="@dimen/bwm_touch"
-        android:contentDescription="@string/crumb_bar_description"
-        android:paddingHorizontal="12dp"
-        android:clipToPadding="false"
-        android:scrollbars="none"
+        android:orientation="horizontal"
         android:visibility="gone">
 
-        <LinearLayout
-            android:id="@+id/breadcrumbs"
-            android:layout_width="wrap_content"
+        <HorizontalScrollView
+            android:id="@+id/breadcrumbScroll"
+            android:layout_width="0dp"
             android:layout_height="match_parent"
-            android:gravity="center_vertical"
-            android:orientation="horizontal" />
-    </HorizontalScrollView>
+            android:layout_weight="1"
+            android:contentDescription="@string/crumb_bar_description"
+            android:paddingHorizontal="12dp"
+            android:clipToPadding="false"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:id="@+id/breadcrumbs"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:gravity="center_vertical"
+                android:orientation="horizontal" />
+        </HorizontalScrollView>
+
+        <!-- Dark or light theme: on Settings and the screens under it -->
+        <ImageView
+            android:id="@+id/buttonTheme"
+            android:layout_width="@dimen/bwm_touch"
+            android:layout_height="@dimen/bwm_touch"
+            android:layout_marginEnd="8dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:clickable="true"
+            android:focusable="true"
+            android:padding="12dp"
+            android:src="@drawable/ic_theme"
+            android:visibility="gone"
+            app:tint="@color/bwm_muted" />
+    </LinearLayout>
 
     <FrameLayout
         android:layout_width="match_parent"
@@ -57,6 +79,7 @@
 
     <!-- Bottom bar: Dash, Settings, Quick Fix, and the maker's mark -->
     <LinearLayout
+        android:id="@+id/navBar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center_vertical"

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  BWM SMS Gateway, dark theme: the same plum family on a near-black page.
+  Yellow, orange and the text that sits on them stay as they are in values/bwm.xml.
+-->
+<resources>
+    <color name="bwm_paper">#FF151019</color>
+    <color name="bwm_surface">#FF221A29</color>
+    <!-- Lighter than by day, so purple icons and links read on the dark surface (4.5:1) -->
+    <color name="bwm_purple">#FFBD4DEE</color>
+    <color name="bwm_violet">#FFB48CFF</color>
+    <color name="bwm_line">#FF3A3048</color>
+    <color name="bwm_tab_inactive">#FF3A3340</color>
+    <color name="bwm_toggle_off">#FF5A5560</color>
+    <color name="bwm_ink">#FFF3EAF7</color>
+    <color name="bwm_title">#FFD9CCE0</color>
+    <color name="bwm_muted">#FFA99DB3</color>
+    <color name="bwm_text">#FFA7A2F5</color>
+    <color name="bwm_ok">#FF5FD08A</color>
+    <color name="bwm_attention">#FFE0A040</color>
+    <color name="bwm_danger">#FFFF7A6E</color>
+    <color name="progressBarOverlay">#33000000</color>
+
+    <bool name="bwm_light_bars">false</bool>
+</resources>

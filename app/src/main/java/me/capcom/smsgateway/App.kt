@@ -37,6 +37,8 @@ class App: Application() {
     override fun onCreate() {
         super.onCreate()
 
+        me.capcom.smsgateway.helpers.ThemeHelper.apply(this)
+
         startKoin {
             androidLogger()
             androidContext(this@App)

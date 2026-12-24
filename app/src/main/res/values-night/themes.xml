@@ -1,3 +1,3 @@
 <resources>
-    <!-- The BWM look is light only for now: values/themes.xml applies in dark mode too. -->
+    <!-- The dark theme shares values/themes.xml; its colours are in values-night/bwm.xml. -->
 </resources>

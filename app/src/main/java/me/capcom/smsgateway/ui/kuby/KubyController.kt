@@ -11,7 +11,6 @@ import android.view.animation.AccelerateDecelerateInterpolator
 import android.view.animation.OvershootInterpolator
 import android.widget.FrameLayout
 import android.widget.ImageView
-import androidx.core.view.doOnLayout
 import androidx.core.view.isInvisible
 import me.capcom.smsgateway.R
 import kotlin.random.Random
@@ -36,7 +35,16 @@ class KubyController(
     enum class Mood { ASLEEP, HAPPY, WORRIED }
 
     private val handler = Handler(Looper.getMainLooper())
-    private val density = body.resources.displayMetrics.density
+    /** How big Kuby is drawn next to the full-size artwork: 0.5 for a half-size Kuby. */
+    var motionScale = 1f
+        set(value) {
+            if (field == value) return
+            field = value
+            if (running) restartLoops()
+        }
+
+    // Every distance Kuby travels is in dp of the full-size artwork, scaled to the size shown.
+    private val density get() = body.resources.displayMetrics.density * motionScale
     private val loops = mutableListOf<Animator>()
 
     private var mood: Mood? = null
@@ -44,9 +52,14 @@ class KubyController(
 
     init {
         // The eyes were cut out of the artwork; these fractions put them back in place.
-        body.doOnLayout {
-            place(eyeLeft, EYE_LEFT)
-            place(eyeRight, EYE_RIGHT)
+        // Kuby can change size (the compact view fits it to the screen), so they follow.
+        body.addOnLayoutChangeListener { _, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom ->
+            if (right - left != oldRight - oldLeft || bottom - top != oldBottom - oldTop) {
+                body.post {
+                    place(eyeLeft, EYE_LEFT)
+                    place(eyeRight, EYE_RIGHT)
+                }
+            }
         }
     }
 

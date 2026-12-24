@@ -12,6 +12,9 @@
     <color name="bwm_violet">#FF7701FF</color>
     <color name="bwm_yellow">#FFFFF84A</color>
     <color name="bwm_on_yellow">#FF5C5200</color>
+    <!-- Text on a purple, grey or orange fill. These fills keep their colour in the dark theme, so the text does too. -->
+    <color name="bwm_on_purple">#FFFFFFFF</color>
+    <color name="bwm_on_warn">#FF26062B</color>
     <!-- Kuby's orange: the bubble when something needs a fix. Ink text on it is 9.6:1 -->
     <color name="bwm_warn">#FFFF9F1C</color>
     <color name="bwm_line">#FFD6D4EF</color>
@@ -28,6 +31,9 @@
     <color name="bwm_danger">#FFB42318</color>
     <!-- Plum shadow, never grey -->
     <color name="bwm_shadow">#FF3B0A52</color>
+
+    <!-- Dark icons in the status and navigation bars: true on the light theme only -->
+    <bool name="bwm_light_bars">true</bool>
 
     <dimen name="bwm_page_padding">20dp</dimen>
     <dimen name="bwm_section_gap">24dp</dimen>
@@ -162,6 +168,10 @@
     <string name="dash_stats_incoming">Data SMS: %1$d   |   SMS: %2$d   |   MMS: %3$d</string>
     <string name="dash_empty_outgoing">Nothing sent yet. Messages you send through the gateway appear here.</string>
     <string name="dash_empty_incoming">Nothing received yet. Texts that arrive on this phone appear here.</string>
+    <string name="theme_switch_to_dark">Switch to the dark theme</string>
+    <string name="theme_switch_to_light">Switch to the light theme</string>
+    <string name="compact_none_incoming">Nothing received yet</string>
+    <string name="compact_none_outgoing">Nothing sent yet</string>
     <string name="dash_encrypted_message">Encrypted message</string>
     <string name="dash_data_message">Data message</string>
     <string name="dash_mms_message">MMS</string>
