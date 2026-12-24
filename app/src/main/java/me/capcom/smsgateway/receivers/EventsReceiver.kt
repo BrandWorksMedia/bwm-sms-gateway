@@ -1,5 +1,6 @@
 package me.capcom.smsgateway.receivers
 
+import me.capcom.smsgateway.BuildConfig
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -47,9 +48,9 @@ class EventsReceiver : BroadcastReceiver(), KoinComponent {
 
         private var INSTANCE: EventsReceiver? = null
 
-        const val ACTION_SENT = "me.capcom.smsgateway.ACTION_SENT"
-        const val ACTION_DELIVERED = "me.capcom.smsgateway.ACTION_DELIVERED"
-        const val ACTION_MMS_SENT = "me.capcom.smsgateway.ACTION_MMS_SENT"
+        const val ACTION_SENT = BuildConfig.APPLICATION_ID + ".ACTION_SENT"
+        const val ACTION_DELIVERED = BuildConfig.APPLICATION_ID + ".ACTION_DELIVERED"
+        const val ACTION_MMS_SENT = BuildConfig.APPLICATION_ID + ".ACTION_MMS_SENT"
 
         const val EXTRA_MESSAGE_ID = "messageId"
         const val EXTRA_PDU_PATH = "pduPath"

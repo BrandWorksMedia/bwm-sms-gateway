@@ -1,0 +1,21 @@
+BWM SMS Gateway
+Copyright 2026 Brand Works Media LLC
+
+This product is a modified version of "SMS Gateway for Android"
+(https://github.com/capcom6/android-sms-gateway), copyright its
+contributors, licensed under the Apache License, Version 2.0.
+
+Changes made by Brand Works Media, starting December 2026, from upstream
+commit 1b948c6:
+
+- Renamed to BWM SMS Gateway, with its own application ID, icon and colours.
+- New home screen (Dash), bottom bar, breadcrumbs and Quick Fix screen.
+- Animated mascot (Kuby).
+- The message list uses tabs in place of the two buttons.
+- Cloud mode always uses the app's own server connection; Firebase push
+  is not used.
+- Broadcast action names follow the application ID.
+
+Files changed or added by Brand Works Media are listed in the Git history
+of this repository. The original project is not affiliated with, and does
+not endorse, this version.
