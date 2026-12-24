@@ -184,7 +184,9 @@
     <string name="nav_dash">Dash</string>
     <string name="nav_settings">Settings</string>
     <string name="nav_quick_fix">Quick Fix</string>
-    <string name="nav_logo_description">Brand Works Media</string>
+    <string name="nav_logo_description">Brand Works Media. Opens brandworksmedia.com in your browser.</string>
+    <string name="bwm_website" translatable="false">https://brandworksmedia.com</string>
+    <string name="bwm_no_browser">No browser found to open brandworksmedia.com</string>
 
     <string name="quickfix_title">Quick fix</string>
     <string name="quickfix_help">Checks what the gateway needs to run, and restarts it if it is stuck. Nothing on your phone is deleted.</string>

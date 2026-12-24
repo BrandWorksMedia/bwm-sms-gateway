@@ -1,7 +1,9 @@
 package me.capcom.smsgateway
 
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.os.bundleOf
@@ -10,6 +12,7 @@ import android.view.Gravity
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
@@ -69,6 +72,14 @@ class MainActivity : AppCompatActivity() {
         binding.navDash.setOnClickListener { show(TAB_INDEX_HOME) }
         binding.navSettings.setOnClickListener { show(TAB_INDEX_SETTINGS) }
         binding.navQuickFix.setOnClickListener { show(TAB_INDEX_QUICK_FIX) }
+        // The maker's mark opens the maker's site in the phone's default browser.
+        binding.navLogo.setOnClickListener {
+            try {
+                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.bwm_website))))
+            } catch (e: ActivityNotFoundException) {
+                Toast.makeText(this, R.string.bwm_no_browser, Toast.LENGTH_SHORT).show()
+            }
+        }
 
         markCurrent(binding.viewPager.currentItem)
         processIntent(intent)

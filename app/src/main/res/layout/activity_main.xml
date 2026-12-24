@@ -174,7 +174,11 @@
         <ImageView
             android:layout_width="104dp"
             android:layout_height="56dp"
+            android:id="@+id/navLogo"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:clickable="true"
             android:contentDescription="@string/nav_logo_description"
+            android:focusable="true"
             android:scaleType="fitCenter"
             android:src="@drawable/bwm_logo" />
     </LinearLayout>
