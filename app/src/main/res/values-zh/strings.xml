@@ -44,6 +44,8 @@
     <string name="local_address">本地地址</string>
     <string name="local_server_dotdotdot">本地服务器…</string>
     <string name="local_sms_gateway_notifications">本地短信网关通知</string>
+    <string name="notification_channel_status_name">后台服务状态</string>
+    <string name="notification_channel_status_description">网关运行时显示的常驻通知</string>
     <string name="local">本地</string>
     <string name="login_code_expires">登录验证码，有效期至 %1$s</string>
     <string name="login_code">登录验证码</string>

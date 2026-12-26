@@ -37,6 +37,13 @@ class NotificationsService(
         },
     )
 
+    // Notifications that ask the user to do something; everything else is
+    // ongoing service/worker status.
+    private val alertIds = setOf(
+        NOTIFICATION_ID_SETTINGS_CHANGED,
+        NOTIFICATION_ID_SMS_RECEIVED_WEBHOOK,
+    )
+
     private val contentIntentFactories = mapOf(
         NOTIFICATION_ID_SMS_RECEIVED_WEBHOOK to { context: Context ->
             MainActivity.starter(context, MainActivity.TAB_INDEX_SETTINGS)
@@ -53,8 +60,24 @@ class NotificationsService(
             // Register the channel with the system; you can't change the importance
             // or other notification behaviors after this
             notificationManager.createNotificationChannel(mChannel)
+
+            // Ongoing service and worker notifications live on their own channel
+            // so they never count towards the launcher icon badge. A new channel
+            // is needed because badge settings of an existing one can't be changed.
+            val statusChannel = NotificationChannel(
+                NOTIFICATION_CHANNEL_STATUS_ID,
+                context.getString(R.string.notification_channel_status_name),
+                NotificationManager.IMPORTANCE_LOW
+            )
+            statusChannel.description =
+                context.getString(R.string.notification_channel_status_description)
+            statusChannel.setShowBadge(false)
+            notificationManager.createNotificationChannel(statusChannel)
         }
     }
+
+    private fun channelFor(id: Int): String =
+        if (id in alertIds) NOTIFICATION_CHANNEL_ID else NOTIFICATION_CHANNEL_STATUS_ID
 
     fun notify(context: Context, id: Int, contentText: String) {
         notificationManager.notify(id, makeNotification(context, id, contentText))
@@ -66,7 +89,7 @@ class NotificationsService(
         contentText: String,
         contentIntent: PendingIntent? = null
     ): Notification {
-        return NotificationCompat.Builder(context, NOTIFICATION_CHANNEL_ID)
+        return NotificationCompat.Builder(context, channelFor(id))
             .setContentTitle(context.getText(R.string.sms_gateway))
             .setContentText(contentText)
             .setSmallIcon(icons[id] ?: R.drawable.ic_sms)
@@ -86,6 +109,7 @@ class NotificationsService(
 
     companion object {
         const val NOTIFICATION_CHANNEL_ID = "sms-gateway"
+        const val NOTIFICATION_CHANNEL_STATUS_ID = "sms-gateway-status"
 
         const val NOTIFICATION_ID_LOCAL_SERVICE = 1
         const val NOTIFICATION_ID_SEND_WORKER = 2
