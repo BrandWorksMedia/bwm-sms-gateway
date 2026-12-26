@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - New `message:sent`, `message:delivered`, `message:failed`, and `message:cancelled` webhook events for outgoing messages — use these names for new webhook registrations [2a8ae372]
 
+### Changed
+
+- BWM 1.0.1: the selected Outgoing/Incoming tab on the Dash panel and the Messages screen now joins its card with no line between them and carries a purple cap; the tab that is not selected is shorter and darker [992b22c]
+
 ## [v1.80.3] - 2026-12-22
 
 ### Fixed
