@@ -17,8 +17,22 @@ import me.capcom.smsgateway.BuildConfig
 import me.capcom.smsgateway.MainActivity
 import me.capcom.smsgateway.R
 import me.capcom.smsgateway.helpers.LocaleHelper
+import me.capcom.smsgateway.modules.orchestrator.OrchestratorService
+import me.capcom.smsgateway.modules.settings.backup.SettingsBackupService
+import me.capcom.smsgateway.ui.settings.SettingsBackupUi
+import org.koin.android.ext.android.inject
 
 class SettingsFragment : PreferenceFragmentCompat() {
+
+    private val backupService: SettingsBackupService by inject()
+    private val orchestratorService: OrchestratorService by inject()
+    private lateinit var backupUi: SettingsBackupUi
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        // File pickers have to be registered before the fragment starts
+        backupUi = SettingsBackupUi(this, backupService, orchestratorService)
+    }
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         setPreferencesFromResource(R.xml.root_preferences, rootKey)
@@ -72,6 +86,16 @@ class SettingsFragment : PreferenceFragmentCompat() {
     override fun onPreferenceTreeClick(preference: Preference): Boolean {
         if (preference.key == "system.disable_battery_optimizations") {
             requestIgnoreBatteryOptimizations()
+            return true
+        }
+
+        if (preference.key == "transient.settings_export") {
+            backupUi.startExport()
+            return true
+        }
+
+        if (preference.key == "transient.settings_import") {
+            backupUi.startImport()
             return true
         }
 

@@ -226,4 +226,31 @@
     <string name="quickfix_check_notifications">Notifications</string>
     <string name="quickfix_check_notifications_ok">Allowed</string>
     <string name="quickfix_check_notifications_bad">Blocked. The gateway needs its status notification to keep running.</string>
+
+    <!-- Settings > Back up and move -->
+    <string name="settings_backup">Back up and move</string>
+    <string name="settings_backup_summary">Save this gateway\'s settings to a file, or load them on another phone</string>
+    <string name="settings_export">Export settings</string>
+    <string name="settings_export_summary">Save all settings and webhooks to a file</string>
+    <string name="settings_import">Import settings</string>
+    <string name="settings_import_summary">Replace this phone\'s settings with a saved file</string>
+    <string name="settings_export_message">The file holds everything needed to run this gateway on another phone, including sign-in details and passwords.\n\nSet a password to encrypt the file. You will need it to import. Leave it empty to save the file unprotected.</string>
+    <string name="settings_export_password_hint">File password (optional)</string>
+    <string name="settings_export_action">Export</string>
+    <string name="settings_export_done">Settings exported</string>
+    <string name="settings_export_failed">Could not save the file. Nothing was exported.</string>
+    <string name="settings_export_interrupted">The export was interrupted. Please try again.</string>
+    <string name="settings_import_password_message">This file is protected. Enter the password it was exported with.</string>
+    <string name="settings_import_confirm_title">Replace settings on this phone?</string>
+    <string name="settings_import_confirm_message">Every setting and webhook on this phone will be replaced with the ones from this file (saved %1$s, app version %2$s). Messages and logs stay.\n\nThe gateway will be turned off and the app will close. Do not run the same cloud account on two phones at once.</string>
+    <string name="settings_import_action">Replace</string>
+    <string name="settings_import_done_title">Settings imported</string>
+    <string name="settings_import_done_message">The app will now close. Open it again and turn the gateway on.</string>
+    <string name="settings_import_failed">Could not import the file. Nothing was changed.</string>
+    <string name="settings_import_failed_partly">The import did not finish. Check the settings, or import the file again.</string>
+    <string name="settings_import_not_a_backup">This is not a BWM SMS Gateway settings file.</string>
+    <string name="settings_import_newer">This file was made by a newer version of the app. Update the app, then import again.</string>
+    <string name="settings_import_wrong_password">Wrong password</string>
+    <string name="settings_import_unknown_date">date unknown</string>
+    <string name="settings_import_unknown_version">unknown</string>
 </resources>

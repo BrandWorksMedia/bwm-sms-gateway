@@ -22,6 +22,8 @@ The original project is not affiliated with this version.
 - **Cover-screen view**: on a flip phone's cover screen (a Motorola razr,
   for example) the app shows only Kuby, the status, and the newest incoming
   and outgoing message. The screen stays on while the app is showing there.
+- **Back up and move**: Settings can export every setting and webhook to a
+  file, with an optional password, and import it on this or another phone.
 - **Dark theme**: the moon or sun button at the top right of Settings, and
   of the cover-screen view, switches between light and dark.
 

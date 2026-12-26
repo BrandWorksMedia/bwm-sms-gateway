@@ -82,6 +82,23 @@
             app:useSimpleSummaryProvider="true" />
     </PreferenceCategory>
 
+    <PreferenceCategory
+        android:summary="@string/settings_backup_summary"
+        app:title="@string/settings_backup">
+        <Preference
+            android:key="transient.settings_export"
+            app:icon="@drawable/ic_export"
+            app:persistent="false"
+            app:summary="@string/settings_export_summary"
+            app:title="@string/settings_export" />
+        <Preference
+            android:key="transient.settings_import"
+            app:icon="@drawable/ic_import"
+            app:persistent="false"
+            app:summary="@string/settings_import_summary"
+            app:title="@string/settings_import" />
+    </PreferenceCategory>
+
     <PreferenceCategory app:title="@string/information">
         <Preference
             android:key="transient.app_version"

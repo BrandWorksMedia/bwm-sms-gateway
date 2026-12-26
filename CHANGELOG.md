@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - New `message:sent`, `message:delivered`, `message:failed`, and `message:cancelled` webhook events for outgoing messages — use these names for new webhook registrations [2a8ae372]
+- BWM: Settings → Back up and move. **Export settings** saves every setting and webhook to a file, optionally encrypted with a password; **Import settings** replaces the phone's settings with such a file, for moving the gateway to another phone
 
 ### Changed
 

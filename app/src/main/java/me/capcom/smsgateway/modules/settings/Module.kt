@@ -12,6 +12,7 @@ import me.capcom.smsgateway.modules.messages.MessagesSettings
 import me.capcom.smsgateway.modules.ping.PingSettings
 import me.capcom.smsgateway.modules.receiver.ReceiverSettings
 import me.capcom.smsgateway.modules.receiver.StateStorage
+import me.capcom.smsgateway.modules.settings.backup.SettingsBackupService
 import me.capcom.smsgateway.modules.webhooks.TemporaryStorage
 import me.capcom.smsgateway.modules.webhooks.WebhooksSettings
 import org.koin.core.module.dsl.singleOf
@@ -22,6 +23,7 @@ val settingsModule = module {
     singleOf(::SettingsService)
     factory { PreferenceManager.getDefaultSharedPreferences(get()) }
     factory { SettingsHelper(get()) }
+    factory { SettingsBackupService(get(), get(), get()) }
 
     factory {
         EncryptionSettings(
