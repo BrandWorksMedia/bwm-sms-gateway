@@ -1,23 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Panel tab: white with a hairline when selected, grey when not. -->
+<!--
+  Panel tab. The selected one is the panel's own surface under a purple cap and
+  has no bottom edge, so it runs straight into the panel below it. The other one
+  is shorter, darker and stops at the panel's top line.
+  The tab row must be drawn above the panel (elevation) and overlap it by 1dp.
+-->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:state_selected="true">
         <layer-list>
             <item>
                 <shape android:shape="rectangle">
-                    <solid android:color="@color/bwm_line" />
+                    <solid android:color="@color/bwm_purple" />
                     <corners android:topLeftRadius="8dp" android:topRightRadius="8dp" />
                 </shape>
             </item>
-            <item android:left="1dp" android:right="1dp" android:top="1dp">
+            <item android:top="3dp">
+                <shape android:shape="rectangle">
+                    <solid android:color="@color/bwm_line" />
+                </shape>
+            </item>
+            <item android:left="1dp" android:right="1dp" android:top="3dp">
                 <shape android:shape="rectangle">
                     <solid android:color="@color/bwm_surface" />
-                    <corners android:topLeftRadius="7dp" android:topRightRadius="7dp" />
                 </shape>
             </item>
         </layer-list>
     </item>
-    <item android:top="6dp">
+    <item android:bottom="1dp" android:top="8dp">
         <shape android:shape="rectangle">
             <solid android:color="@color/bwm_tab_inactive" />
             <corners android:topLeftRadius="8dp" android:topRightRadius="8dp" />

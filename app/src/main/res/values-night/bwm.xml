@@ -10,7 +10,8 @@
     <color name="bwm_purple">#FFBD4DEE</color>
     <color name="bwm_violet">#FFB48CFF</color>
     <color name="bwm_line">#FF3A3048</color>
-    <color name="bwm_tab_inactive">#FF3A3340</color>
+    <!-- Darker than the surface, so the tab that is not selected sits back -->
+    <color name="bwm_tab_inactive">#FF1B1521</color>
     <color name="bwm_toggle_off">#FF5A5560</color>
     <color name="bwm_ink">#FFF3EAF7</color>
     <color name="bwm_title">#FFD9CCE0</color>

@@ -203,8 +203,10 @@
             android:visibility="gone"
             tools:text="@string/internet_connection_unavailable" />
 
-        <!-- The one floating surface on this screen: latest messages -->
+        <!-- The one floating surface on this screen: latest messages.
+             The tabs are drawn above the panel, so the selected tab covers the panel's top line. -->
         <LinearLayout
+            android:elevation="11dp"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:gravity="bottom"

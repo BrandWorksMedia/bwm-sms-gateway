@@ -18,7 +18,8 @@
     <!-- Kuby's orange: the bubble when something needs a fix. Ink text on it is 9.6:1 -->
     <color name="bwm_warn">#FFFF9F1C</color>
     <color name="bwm_line">#FFD6D4EF</color>
-    <color name="bwm_tab_inactive">#FFBFBFBF</color>
+    <!-- Tab that is not selected. Muted text on it is 4.7:1 -->
+    <color name="bwm_tab_inactive">#FFDEDBE2</color>
     <color name="bwm_toggle_off">#FFBABABA</color>
     <!-- Text. Contrast on white: ink 18.4, muted 6.4, list 5.9 -->
     <color name="bwm_ink">#FF26062B</color>

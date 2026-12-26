@@ -10,8 +10,10 @@
     android:paddingBottom="12dp"
     tools:context=".ui.HolderFragment">
 
-    <!-- The same tabs as the Dash panel: the white one is the list on show -->
+    <!-- The same tabs as the Dash panel: the one joined to the panel is the list on show.
+         The tabs are drawn above the panel, so the selected tab covers the panel's top line. -->
     <LinearLayout
+        android:elevation="11dp"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:gravity="bottom"
