@@ -49,6 +49,8 @@
     <string name="local_address">Локальный адрес</string>
     <string name="local_server_dotdotdot">Локальный сервер…</string>
     <string name="local_sms_gateway_notifications">Уведомления локального SMS шлюза</string>
+    <string name="notification_channel_status_name">Состояние фоновых служб</string>
+    <string name="notification_channel_status_description">Постоянные уведомления, пока шлюз работает</string>
     <string name="local">Локальный</string>
     <string name="login_code_expires">Код входа, действует до %1$s</string>
     <string name="login_code">Код входа</string>

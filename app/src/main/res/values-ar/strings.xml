@@ -48,6 +48,8 @@
     <string name="local_address">العنوان المحلي</string>
     <string name="local_server_dotdotdot">خادم محلي…</string>
     <string name="local_sms_gateway_notifications">إشعارات BWM SMS Gateway المحلية</string>
+    <string name="notification_channel_status_name">حالة خدمات الخلفية</string>
+    <string name="notification_channel_status_description">إشعارات مستمرة تظهر أثناء تشغيل البوابة</string>
     <string name="local">محلي</string>
     <string name="login_code_expires">تنتهي صلاحية كود الدخول في %1$s</string>
     <string name="login_code">كود الدخول</string>

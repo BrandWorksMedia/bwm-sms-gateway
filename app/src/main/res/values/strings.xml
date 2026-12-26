@@ -56,6 +56,8 @@
     <string name="local_address">Local address</string>
     <string name="local_server_dotdotdot">Local Server…</string>
     <string name="local_sms_gateway_notifications">Local BWM SMS Gateway notifications</string>
+    <string name="notification_channel_status_name">Background service status</string>
+    <string name="notification_channel_status_description">Ongoing notifications shown while the gateway is running</string>
     <string name="local">Local</string>
     <string name="login_code_expires">Login Code, expires %1$s</string>
     <string name="login_code">Login Code</string>
